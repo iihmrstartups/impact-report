@@ -72,6 +72,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* ---- Settings: change these when the report changes ---- */
 const PAGES = 23;
 const PDF = 'IIHMR-Startups-Impact-Report-2021-26.pdf';
+const PDF_PARTS = 3;         // full-size PDF, stored in pieces pdf-part-0.bin, -1, -2 (0 = none)
 const RATIO = 1980 / 1400;
 const CONTENTS = [            // [title, PDF page]
   ['Cover', 1], ['Contents', 2], ['Messages from the Board of Directors', 3], ['About IIHMR Startups', 5],
@@ -95,10 +96,10 @@ const LINKS = {
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const file = (kind, p) => `${kind}-${String(p).padStart(2, '0')}.webp?v=4`;
+const file = (kind, p) => `${kind}-${String(p).padStart(2, '0')}.webp?v=5`;
 const name = p => { let n = ''; for (const [t, s] of CONTENTS) if (s <= p) n = t; return n; };
 const valid = p => Math.min(PAGES, Math.max(1, p || 1));
-let page = valid(parseInt(location.hash.slice(2), 10)), book, list, single, size = '', busy = false;
+let page = valid(parseInt(location.hash.slice(2), 10)), book, list, single, size = '', busy = false, pageW = 0;
 
 /* A blank inside cover follows page 1 in the two-page view, so that the
    designed spreads (7-8, 11-12, 21-22) open side by side. 0 = blank. */
@@ -110,7 +111,7 @@ function build() {
   let w = Math.min((W - gapX) / (one ? 1 : 2), (H - gapY) / RATIO);
   w = Math.max(120, Math.floor(w));
   if (size === one + ',' + w) return;
-  size = one + ',' + w; single = one;
+  size = one + ',' + w; single = one; pageW = w;
   if (book) book.destroy();
   list = [1, ...(one ? [] : [0]), ...Array.from({length: PAGES - 1}, (_, i) => i + 2)];
   const h = Math.round(w * RATIO), root = document.createElement('div');
@@ -134,9 +135,11 @@ function build() {
   });
   book = new St.PageFlip(root, {width: w, height: h, size: 'fixed', showCover: true, usePortrait: one,
     flippingTime: calm ? 1 : 750, maxShadowOpacity: .35, mobileScrollSupport: true, startPage: list.indexOf(page), autoSize: false});
-  book.on('flip', e => { page = list[e.data] || 2; busy = false; show(); });
+  let ready = false;            // the library reports page 1 while it starts up
+  book.on('flip', e => { if (!ready) return; page = list[e.data] || 2; busy = false; show(); });
   book.on('changeState', e => { busy = e.data === 'flipping'; if (e.data !== 'read') load(); });
   book.loadFromHTML(els);
+  ready = true;
   show();
 }
 function visible() {              // the PDF pages on screen now
@@ -146,9 +149,17 @@ function visible() {              // the PDF pages on screen now
   return [list[left], list[left + 1]].filter(Boolean);
 }
 function load() {              // only fetch pages near the reader
-  document.querySelectorAll('.page img:not([src])').forEach(im => {
-    if (Math.abs(im.dataset.p - page) <= 5) im.src = file('page', im.dataset.p);
+  document.querySelectorAll('.page img').forEach(im => {
+    const far = Math.abs(im.dataset.p - page);
+    if (!im.getAttribute('src') && far <= 5) im.src = file('page', im.dataset.p);
+    if (far <= 2 && pageW * devicePixelRatio > 950) sharpen(im);
   });
+}
+function sharpen(im) {         // swap in the 2480 px image once it is ready
+  if (im.dataset.sharp) return;
+  im.dataset.sharp = 1;
+  const n = new Image(); n.src = file('zoom', im.dataset.p);
+  n.decode().then(() => { im.src = n.src; }, () => { delete im.dataset.sharp; });
 }
 function show() {
   const o = visible(), first = o[0] === 1, last = o.at(-1) === PAGES;
@@ -197,13 +208,27 @@ for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEvent
 }, {capture: true, passive: true});
 vv?.addEventListener('resize', () => {
   document.body.classList.toggle('zoomed', zoomed());
-  if (vv.scale > 1.4) document.querySelectorAll('.page img').forEach(im => {
-    if (visible().includes(+im.dataset.p) && !im.dataset.sharp) { im.dataset.sharp = 1; const n = new Image(); n.onload = () => { im.src = n.src; }; n.src = file('zoom', im.dataset.p); }
-  });
+  if (vv.scale > 1.4) document.querySelectorAll('.page img').forEach(im => { if (visible().includes(+im.dataset.p)) sharpen(im); });
 });
 
 /* PDF and full screen. Where a website's embed blocks full screen, open a new tab. */
 if (PDF) $('pdf').href = PDF + '?v=4'; else $('pdf').hidden = true;
+$('pdf').onclick = async e => {
+  if (!PDF_PARTS || $('pdf').ariaBusy === 'true') { if (PDF_PARTS) e.preventDefault(); return; }
+  e.preventDefault();
+  const word = $('pdf').querySelector('.word'), was = word.textContent;
+  $('pdf').ariaBusy = 'true'; word.textContent = 'Preparing…';
+  const a = document.createElement('a'); a.download = PDF;
+  try {
+    const parts = await Promise.all(Array.from({length: PDF_PARTS}, async (_, i) => {
+      const res = await fetch(`pdf-part-${i}.bin?v=5`); if (!res.ok) throw 0; return res.blob();
+    }));
+    a.href = URL.createObjectURL(new Blob(parts, {type: 'application/pdf'}));
+  } catch { a.href = $('pdf').href; }     // fall back to the lighter copy
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('pdf').ariaBusy = 'false'; word.textContent = was;
+};
 $('full').onclick = async () => {
   if (!document.fullscreenEnabled) return window.open(location.href, '_blank');
   if (document.fullscreenElement) return document.exitFullscreen();
