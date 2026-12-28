@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IIHMR Startups Impact Report 2021-26</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Five years of impact, 2021-26: the IIHMR Startups impact report as a page-turning flipbook, with a PDF download.">
+<style>
+:root{--bg:#16385c;--bar:#0f2844;--ink:#fff;--soft:#c6d6e8;--line:#ffffff2e;--hit:#ffffff1f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,a.btn{font:inherit;color:inherit;background:none;border:0;border-radius:8px;min-width:44px;height:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
+button:hover,a.btn:hover{background:var(--hit)}
+button:disabled{opacity:.3;cursor:default;background:none}
+:focus-visible{outline:3px solid #7fd0ff;outline-offset:-3px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+
+#stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#shift{transition:transform .6s ease;position:relative}
+.page{background:#fff;overflow:hidden}
+.page.end{background:#07070a}
+.page img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.page a{position:absolute;border-radius:4px}
+.page a:hover{background:#ffffff26}
+.side{position:absolute;top:50%;margin-top:-28px;width:48px;height:56px;z-index:5;background:#0f2844cc}
+.side:hover{background:#0f2844}
+.side:disabled{visibility:hidden}
+#prev{left:8px}#next{right:8px}
+.side svg{width:28px;height:28px}
+
+#bar{flex:none;background:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px}
+#bar div{display:flex;align-items:center}
+#count{font-variant-numeric:tabular-nums;min-width:92px;text-align:center}
+
+#toc{position:absolute;left:8px;bottom:60px;z-index:20;width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 76px);overflow:auto;background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 12px 40px #0007}
+#toc button{width:100%;justify-content:space-between;text-align:left}
+#toc span{color:var(--soft);font-variant-numeric:tabular-nums}
+
+#zoom{position:fixed;inset:0;z-index:30;background:var(--bar);display:flex;flex-direction:column}
+#zoomBar{display:flex;justify-content:center;align-items:center;padding:4px 8px;border-bottom:1px solid var(--line)}
+#zoomBox{flex:1;min-height:0;overflow:auto;cursor:grab;-webkit-overflow-scrolling:touch}
+#zoomBox.drag{cursor:grabbing}
+#zoomIn{display:flex;margin:0 auto;width:max-content}
+#zoomIn img{display:block;height:auto;background:#fff;-webkit-user-drag:none;user-select:none}
+#pct{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.word{display:none}#bar button,#bar a.btn{padding:0 8px}.side{display:none}#count{min-width:64px}}
+@media(prefers-reduced-motion:reduce){#shift{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Impact report flipbook">
+  <button class="side" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="shift"></div>
+  <button class="side" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</main>
+<nav id="toc" aria-label="Contents" hidden></nav>
+<div id="bar">
+  <div><button id="tocBtn" aria-expanded="false" aria-controls="toc" aria-label="Contents"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="word">Contents</span></button></div>
+  <div>
+    <button id="prev2" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="count" aria-live="polite"></span>
+    <button id="next2" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div>
+    <button id="zoomBtn" aria-label="Zoom in to read"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg><span class="word">Zoom</span></button>
+    <a class="btn" id="pdf" aria-label="Download PDF" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span class="word">Download PDF</span></a>
+    <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Zoomed page" hidden>
+  <div id="zoomBar">
+    <button id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <span id="pct"></span>
+    <button id="zMore" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="zClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button>
+  </div>
+  <div id="zoomBox" tabindex="0"><div id="zoomIn"></div></div>
+</div>
+
+<script src="page-flip.js"></script>
+<script>
+{
+/* ---- Settings: change these when the report changes ---- */
+const PAGES = 23;
+const PDF = 'IIHMR-Startups-Impact-Report-2021-26.pdf';
+const RATIO = 1980 / 1400;
+const CONTENTS = [            // [title, PDF page]
+  ['Cover', 1], ['Contents', 2], ['Messages from the Board of Directors', 3], ['About IIHMR Startups', 5],
+  ['Saamarthya', 6], ['Building the pipeline', 9], ['Our portfolio', 10], ['Portfolio directory', 11],
+  ['Startup success stories', 13], ['Our ecosystem partners', 16], ['Mentors and advisors', 17],
+  ['Building the ecosystem', 18], ['TEDxIIHMR U', 19], ['Advisory board and team', 20],
+  ['Moments from our journey', 21]
+];
+/* Clickable areas: page -> [link, left %, top %, width %, height %, label] */
+const LINKS = {
+  2: CONTENTS.slice(2).map(([t, p], i) => ['#p' + p, 7, 15.4 + i * 4.632, 58, 4.2, t]),
+  23: [
+    ['https://www.iihmrstartups.com', 39, 82.1, 22, 1.7, 'IIHMR Startups website'],
+    ['mailto:startups@iihmrfoundation.org', 37, 83.85, 26, 1.7, 'Email IIHMR Startups'],
+    ['tel:+919929541246', 42, 85.6, 16, 1.7, 'Call IIHMR Startups'],
+    ['https://www.instagram.com/iihmr_startups', 38.8, 89.2, 20, 1.7, 'Instagram'],
+    ['https://www.youtube.com/@IIHMRStartups', 59.6, 89.2, 21, 1.7, 'YouTube']
+  ]
+};
+/* -------------------------------------------------------- */
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const file = (kind, p) => `${kind}-${String(p).padStart(2, '0')}.webp`;
+const name = p => { let n = ''; for (const [t, s] of CONTENTS) if (s <= p) n = t; return n; };
+const valid = p => Math.min(PAGES, Math.max(1, p || 1));
+let page = valid(parseInt(location.hash.slice(2), 10)), book, list, single, size = '', busy = false;
+
+/* A blank inside cover follows page 1 in the two-page view, so that the
+   designed spreads (7-8, 11-12, 21-22) open side by side. 0 = blank. */
+function build() {
+  const W = $('stage').clientWidth, H = $('stage').clientHeight;
+  if (!W || !H) return;
+  const one = W < 700 || W < H * 1.02;
+  const gapX = one ? 16 : 132, gapY = one ? 16 : 28;
+  let w = Math.min((W - gapX) / (one ? 1 : 2), (H - gapY) / RATIO);
+  w = Math.max(120, Math.floor(w));
+  if (size === one + ',' + w) return;
+  size = one + ',' + w; single = one;
+  if (book) book.destroy();
+  list = [1, ...(one ? [] : [0]), ...Array.from({length: PAGES - 1}, (_, i) => i + 2)];
+  const h = Math.round(w * RATIO), root = document.createElement('div');
+  root.style.cssText = `width:${one ? w : 2 * w}px;height:${h}px`;
+  $('shift').replaceChildren(root);
+  const els = list.map(p => {
+    const d = document.createElement('div');
+    d.className = p ? 'page' : 'page end';
+    if (p) {
+      const im = new Image(); im.alt = `Page ${p}: ${name(p)}`; im.dataset.p = p; d.append(im);
+      for (const [href, l, t, ww, hh, label] of LINKS[p] || []) {
+        const a = document.createElement('a');
+        a.href = href; a.ariaLabel = label; a.title = label;
+        if (href[0] !== '#') { a.target = '_blank'; a.rel = 'noopener'; }
+        a.style.cssText = `left:${l}%;top:${t}%;width:${ww}%;height:${hh}%`;
+        d.append(a);
+      }
+    }
+    root.append(d); return d;
+  });
+  book = new St.PageFlip(root, {width: w, height: h, size: 'fixed', showCover: true, usePortrait: one,
+    flippingTime: calm ? 1 : 750, maxShadowOpacity: .35, mobileScrollSupport: true, startPage: list.indexOf(page), autoSize: false});
+  book.on('flip', e => { page = list[e.data] || 2; busy = false; show(); });
+  book.on('changeState', e => { busy = e.data === 'flipping'; if (e.data !== 'read') load(); });
+  book.loadFromHTML(els);
+  show();
+}
+function visible() {              // the PDF pages on screen now
+  const i = list.indexOf(page);
+  if (single || i === 0 || i === list.length - 1) return [page];
+  const left = i % 2 ? i : i - 1;
+  return [list[left], list[left + 1]].filter(Boolean);
+}
+function load() {              // only fetch pages near the reader
+  document.querySelectorAll('.page img:not([src])').forEach(im => {
+    if (Math.abs(im.dataset.p - page) <= 5) im.src = file('page', im.dataset.p);
+  });
+}
+function show() {
+  const o = visible(), first = o[0] === 1, last = o.at(-1) === PAGES;
+  load();
+  $('shift').style.transform = single ? '' : first ? 'translateX(-25%)' : last ? 'translateX(25%)' : '';
+  $('count').textContent = `${o.join('–')} of ${PAGES}`;
+  $('prev').disabled = $('prev2').disabled = first;
+  $('next').disabled = $('next2').disabled = last;
+  try { history.replaceState(null, '', '#p' + o[0]); } catch {}
+}
+function go(p) {
+  p = valid(p); if (visible().includes(p)) return;
+  page = p; const i = list.indexOf(p); load();
+  book.turnToPage(i); page = p; show();
+}
+const step = d => { if (!busy) d > 0 ? book.flipNext() : book.flipPrev(); };
+
+for (const id of ['prev', 'prev2']) $(id).onclick = () => step(-1);
+for (const id of ['next', 'next2']) $(id).onclick = () => step(1);
+
+/* Contents */
+const toc = v => { $('toc').hidden = !v; $('tocBtn').setAttribute('aria-expanded', v); };
+for (const [t, p] of CONTENTS) {
+  const b = document.createElement('button'), s = document.createElement('span');
+  s.textContent = p; b.append(t, s); b.onclick = () => { toc(false); go(p); }; $('toc').append(b);
+}
+$('tocBtn').onclick = e => { e.stopPropagation(); toc($('toc').hidden); };
+addEventListener('pointerdown', e => { if (!e.target.closest('#toc,#tocBtn')) toc(false); });
+
+/* Zoom */
+let z = 1, base = 0;
+function setZoom(n) {
+  const b = $('zoomBox'), cx = (b.scrollLeft + b.clientWidth / 2) / (b.scrollWidth || 1), cy = (b.scrollTop + b.clientHeight / 2) / (b.scrollHeight || 1);
+  z = Math.min(4, Math.max(1, n));
+  document.querySelectorAll('#zoomIn img').forEach(i => { i.style.width = base * z + 'px'; i.style.height = base * z * RATIO + 'px'; });
+  b.scrollLeft = cx * b.scrollWidth - b.clientWidth / 2; b.scrollTop = cy * b.scrollHeight - b.clientHeight / 2;
+  $('pct').textContent = Math.round(z * 100) + '%'; $('zOut').disabled = z <= 1; $('zMore').disabled = z >= 4;
+}
+$('zoomBtn').onclick = () => {
+  const o = visible();
+  $('zoomIn').replaceChildren(...o.map(p => { const i = new Image(); i.alt = `Page ${p}: ${name(p)}`; i.src = file('zoom', p); return i; }));
+  $('zoom').hidden = false;
+  base = Math.min($('zoomBox').clientWidth / o.length, single ? 1e9 : 900);
+  setZoom(single ? 2 : 1.25); $('zoomBox').scrollTo(0, 0); $('zClose').focus();
+};
+const closeZoom = () => { $('zoom').hidden = true; $('zoomBtn').focus(); };
+$('zMore').onclick = () => setZoom(z * 1.25); $('zOut').onclick = () => setZoom(z / 1.25); $('zClose').onclick = closeZoom;
+let grab = null;
+$('zoomBox').onpointerdown = e => { if (e.pointerType === 'mouse' && !e.button) { grab = [e.clientX, e.clientY]; $('zoomBox').classList.add('drag'); $('zoomBox').setPointerCapture(e.pointerId); } };
+$('zoomBox').onpointermove = e => { if (grab) { $('zoomBox').scrollBy(grab[0] - e.clientX, grab[1] - e.clientY); grab = [e.clientX, e.clientY]; } };
+$('zoomBox').onpointerup = $('zoomBox').onpointercancel = () => { grab = null; $('zoomBox').classList.remove('drag'); };
+
+/* PDF and full screen. Where a website's embed blocks full screen, open a new tab. */
+if (PDF) $('pdf').href = PDF; else $('pdf').hidden = true;
+$('full').onclick = async () => {
+  if (!document.fullscreenEnabled) return window.open(location.href, '_blank');
+  if (document.fullscreenElement) return document.exitFullscreen();
+  try { await document.documentElement.requestFullscreen(); } catch { window.open(location.href, '_blank'); }
+};
+
+/* Mouse wheel and trackpad: one scroll turns one page. A trackpad keeps sending
+   fading events after the fingers lift, so those are ignored. At the first and
+   last page the scroll is let through, so an embedding page can move on. */
+let sum = 0, lastTurn = 0, lastWheel = 0, lastSize = 0;
+addEventListener('wheel', e => {
+  if (e.ctrlKey || !$('zoom').hidden || e.target.closest('#toc')) return;
+  const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode ? 33 : 1);
+  if (!d || $(d > 0 ? 'next' : 'prev').disabled) return;
+  e.preventDefault();
+  const now = performance.now(), quiet = now - lastWheel > 150, fading = !quiet && (Math.abs(d) < lastSize || Math.abs(d) < 20);
+  if (quiet || d * sum < 0) sum = 0;
+  lastWheel = now; lastSize = Math.abs(d);
+  if (now - lastTurn < 850 || (fading && now - lastTurn < 2500)) return;
+  sum += d;
+  if (Math.abs(sum) >= 40) { sum = 0; lastTurn = now; step(d); }
+}, {passive: false});
+
+addEventListener('keydown', e => {
+  if (!$('zoom').hidden) { if (e.key === 'Escape') closeZoom(); return; }
+  if (e.key === 'Escape') toc(false);
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  if (e.key === 'Home') go(1);
+  if (e.key === 'End') go(PAGES);
+});
+addEventListener('hashchange', () => { const p = parseInt(location.hash.slice(2), 10); if (p) go(p); });
+let wait; new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(build, 120); }).observe($('stage'));
+build();
+}
+</script>
+</body>
+</html>
