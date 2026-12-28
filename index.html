@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Five years of impact, 2021-26: the IIHMR Startups impact report as a page-turning flipbook, with a PDF download.">
 <style>
-:root{--bg:#16385c;--bar:#0f2844;--ink:#fff;--soft:#c6d6e8;--line:#ffffff2e;--hit:#ffffff1f}
+:root{--bg:#000;--bar:#141414;--ink:#fff;--soft:#bdbdbd;--line:#ffffff2e;--hit:#ffffff1f}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
@@ -21,14 +21,15 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #shift{transition:transform .6s ease;position:relative}
 .page{background:#fff;overflow:hidden}
 .page.end{background:#fff}
+.stf__parent{touch-action:pan-y pinch-zoom!important}.zoomed .stf__parent{touch-action:auto!important}
 /* Centre fold: soft shadow at the spine, faint highlight where the page rises */
 .page.l::after,.page.r::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--to),#0000003d 0,#00000021 1.8%,#0000000e 5%,#0000 10%),linear-gradient(var(--to),#fff0 3%,#ffffff12 9%,#fff0 18%)}
 .page.l{--to:to left}.page.r{--to:to right}
 .page img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .page a{position:absolute;border-radius:4px}
 .page a:hover{background:#ffffff26}
-.side{position:absolute;top:50%;margin-top:-28px;width:48px;height:56px;z-index:5;background:#0f2844cc}
-.side:hover{background:#0f2844}
+.side{position:absolute;top:50%;margin-top:-28px;width:48px;height:56px;z-index:5;background:#2a2a2acc}
+.side:hover{background:#444}
 .side:disabled{visibility:hidden}
 #prev{left:8px}#next{right:8px}
 .side svg{width:28px;height:28px}
@@ -37,17 +38,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #bar div{display:flex;align-items:center}
 #count{font-variant-numeric:tabular-nums;min-width:92px;text-align:center}
 
-#toc{position:absolute;left:8px;bottom:60px;z-index:20;width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 76px);overflow:auto;background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 12px 40px #0007}
+#toc{position:absolute;left:8px;bottom:60px;z-index:20;width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 76px);overflow:auto;background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 12px 40px #000c}
 #toc button{width:100%;justify-content:space-between;text-align:left}
 #toc span{color:var(--soft);font-variant-numeric:tabular-nums}
 
-#zoom{position:fixed;inset:0;z-index:30;background:var(--bar);display:flex;flex-direction:column}
-#zoomBar{display:flex;justify-content:center;align-items:center;padding:4px 8px;border-bottom:1px solid var(--line)}
-#zoomBox{flex:1;min-height:0;overflow:auto;cursor:grab;-webkit-overflow-scrolling:touch}
-#zoomBox.drag{cursor:grabbing}
-#zoomIn{display:flex;margin:0 auto;width:max-content}
-#zoomIn img{display:block;height:auto;background:#fff;-webkit-user-drag:none;user-select:none}
-#pct{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.word{display:none}#bar button,#bar a.btn{padding:0 8px}.side{display:none}#count{min-width:64px}}
 @media(prefers-reduced-motion:reduce){#shift{transition:none}}
 </style>
@@ -67,19 +61,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <button id="next2" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <div>
-    <button id="zoomBtn" aria-label="Zoom in to read"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg><span class="word">Zoom</span></button>
     <a class="btn" id="pdf" aria-label="Download PDF" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span class="word">Download PDF</span></a>
     <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
-</div>
-<div id="zoom" role="dialog" aria-modal="true" aria-label="Zoomed page" hidden>
-  <div id="zoomBar">
-    <button id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-    <span id="pct"></span>
-    <button id="zMore" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-    <button id="zClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button>
-  </div>
-  <div id="zoomBox" tabindex="0"><div id="zoomIn"></div></div>
 </div>
 
 <script src="page-flip.js"></script>
@@ -194,28 +178,29 @@ for (const [t, p] of CONTENTS) {
 $('tocBtn').onclick = e => { e.stopPropagation(); toc($('toc').hidden); };
 addEventListener('pointerdown', e => { if (!e.target.closest('#toc,#tocBtn')) toc(false); });
 
-/* Zoom */
-let z = 1, base = 0;
-function setZoom(n) {
-  const b = $('zoomBox'), cx = (b.scrollLeft + b.clientWidth / 2) / (b.scrollWidth || 1), cy = (b.scrollTop + b.clientHeight / 2) / (b.scrollHeight || 1);
-  z = Math.min(4, Math.max(1, n));
-  document.querySelectorAll('#zoomIn img').forEach(i => { i.style.width = base * z + 'px'; i.style.height = base * z * RATIO + 'px'; });
-  b.scrollLeft = cx * b.scrollWidth - b.clientWidth / 2; b.scrollTop = cy * b.scrollHeight - b.clientHeight / 2;
-  $('pct').textContent = Math.round(z * 100) + '%'; $('zOut').disabled = z <= 1; $('zMore').disabled = z >= 4;
-}
-$('zoomBtn').onclick = () => {
-  const o = visible();
-  $('zoomIn').replaceChildren(...o.map(p => { const i = new Image(); i.alt = `Page ${p}: ${name(p)}`; i.src = file('zoom', p); return i; }));
-  $('zoom').hidden = false;
-  base = Math.min($('zoomBox').clientWidth / o.length, single ? 1e9 : 900);
-  setZoom(single ? 2 : 1.25); $('zoomBox').scrollTo(0, 0); $('zClose').focus();
-};
-const closeZoom = () => { $('zoom').hidden = true; $('zoomBtn').focus(); };
-$('zMore').onclick = () => setZoom(z * 1.25); $('zOut').onclick = () => setZoom(z / 1.25); $('zClose').onclick = closeZoom;
-let grab = null;
-$('zoomBox').onpointerdown = e => { if (e.pointerType === 'mouse' && !e.button) { grab = [e.clientX, e.clientY]; $('zoomBox').classList.add('drag'); $('zoomBox').setPointerCapture(e.pointerId); } };
-$('zoomBox').onpointermove = e => { if (grab) { $('zoomBox').scrollBy(grab[0] - e.clientX, grab[1] - e.clientY); grab = [e.clientX, e.clientY]; } };
-$('zoomBox').onpointerup = $('zoomBox').onpointercancel = () => { grab = null; $('zoomBox').classList.remove('drag'); };
+/* Pinch to zoom on phones and trackpads. While zoomed, a finger moves the page
+   instead of turning it, and sharper images load for the pages on screen. */
+const vv = window.visualViewport, zoomed = () => vv && vv.scale > 1.05;
+/* Finger swipes are handled here, not by the library, which turns the wrong
+   way on slow swipes in one-page view. */
+let from = null;
+for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(t, e => {
+  if (!$('stage').contains(e.target)) return;
+  e.stopImmediatePropagation();
+  const p = e.changedTouches[0];
+  if (e.touches.length > 1 || zoomed() || t === 'touchcancel') from = null;
+  else if (t === 'touchstart') from = [p.clientX, p.clientY];
+  else if (t === 'touchend' && from) {
+    const dx = p.clientX - from[0], dy = p.clientY - from[1]; from = null;
+    if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.2) step(-dx);
+  }
+}, {capture: true, passive: true});
+vv?.addEventListener('resize', () => {
+  document.body.classList.toggle('zoomed', zoomed());
+  if (vv.scale > 1.4) document.querySelectorAll('.page img').forEach(im => {
+    if (visible().includes(+im.dataset.p) && !im.dataset.sharp) { im.dataset.sharp = 1; const n = new Image(); n.onload = () => { im.src = n.src; }; n.src = file('zoom', im.dataset.p); }
+  });
+});
 
 /* PDF and full screen. Where a website's embed blocks full screen, open a new tab. */
 if (PDF) $('pdf').href = PDF; else $('pdf').hidden = true;
@@ -230,7 +215,7 @@ $('full').onclick = async () => {
    last page the scroll is let through, so an embedding page can move on. */
 let sum = 0, lastTurn = 0, lastWheel = 0, lastSize = 0;
 addEventListener('wheel', e => {
-  if (e.ctrlKey || !$('zoom').hidden || e.target.closest('#toc')) return;
+  if (e.ctrlKey || zoomed() || e.target.closest('#toc')) return;
   const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode ? 33 : 1);
   if (!d || $(d > 0 ? 'next' : 'prev').disabled) return;
   e.preventDefault();
@@ -243,7 +228,6 @@ addEventListener('wheel', e => {
 }, {passive: false});
 
 addEventListener('keydown', e => {
-  if (!$('zoom').hidden) { if (e.key === 'Escape') closeZoom(); return; }
   if (e.key === 'Escape') toc(false);
   if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
