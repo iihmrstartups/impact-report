@@ -21,6 +21,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #shift{transition:transform .6s ease;position:relative}
 .page{background:#fff;overflow:hidden}
 .page.end{background:#fff}
+/* Centre fold: soft shadow at the spine, faint highlight where the page rises */
+.page.l::after,.page.r::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--to),#0000003d 0,#00000021 1.8%,#0000000e 5%,#0000 10%),linear-gradient(var(--to),#fff0 3%,#ffffff12 9%,#fff0 18%)}
+.page.l{--to:to left}.page.r{--to:to right}
 .page img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .page a{position:absolute;border-radius:4px}
 .page a:hover{background:#ffffff26}
@@ -129,9 +132,10 @@ function build() {
   const h = Math.round(w * RATIO), root = document.createElement('div');
   root.style.cssText = `width:${one ? w : 2 * w}px;height:${h}px`;
   $('shift').replaceChildren(root);
-  const els = list.map(p => {
+  const els = list.map((p, i) => {
     const d = document.createElement('div');
     d.className = p ? 'page' : 'page end';
+    if (!one && i && i < list.length - 1) d.classList.add(i % 2 ? 'l' : 'r');
     if (p) {
       const im = new Image(); im.alt = `Page ${p}: ${name(p)}`; im.dataset.p = p; d.append(im);
       for (const [href, l, t, ww, hh, label] of LINKS[p] || []) {
