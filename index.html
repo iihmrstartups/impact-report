@@ -98,7 +98,7 @@ const LINKS = {
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const file = (kind, p) => `${kind}-${String(p).padStart(2, '0')}.webp?v=5`;
+const file = (kind, p) => `${kind}-${String(p).padStart(2, '0')}.webp?v=6`;
 const name = p => { let n = ''; for (const [t, s] of CONTENTS) if (s <= p) n = t; return n; };
 const valid = p => Math.min(PAGES, Math.max(1, p || 1));
 let page = valid(parseInt(location.hash.slice(2), 10)), book, list, single, size = '', busy = false, pageW = 0;
@@ -214,7 +214,7 @@ vv?.addEventListener('resize', () => {
 });
 
 /* PDF and full screen. Where a website's embed blocks full screen, open a new tab. */
-if (PDF) $('pdf').href = PDF + '?v=4'; else $('pdf').hidden = true;
+if (PDF) $('pdf').href = PDF + '?v=6'; else $('pdf').hidden = true;
 $('pdf').onclick = async e => {
   if (!PDF_PARTS || $('pdf').ariaBusy === 'true') { if (PDF_PARTS) e.preventDefault(); return; }
   e.preventDefault();
@@ -223,7 +223,7 @@ $('pdf').onclick = async e => {
   const a = document.createElement('a'); a.download = PDF;
   try {
     const parts = await Promise.all(Array.from({length: PDF_PARTS}, async (_, i) => {
-      const res = await fetch(`pdf-part-${i}.bin?v=5`); if (!res.ok) throw 0; return res.blob();
+      const res = await fetch(`pdf-part-${i}.bin?v=6`); if (!res.ok) throw 0; return res.blob();
     }));
     a.href = URL.createObjectURL(new Blob(parts, {type: 'application/pdf'}));
   } catch { a.href = $('pdf').href; }     // fall back to the lighter copy
